@@ -6,6 +6,7 @@
 import * as fs from "node:fs";
 import { db } from "../src/lib/db/client";
 import { campsites } from "../src/lib/db/schema";
+import { getFeeEvidence, publicCampsiteClaims } from "../src/lib/curation/public-campsite-claims";
 import { calcFitScore } from "../src/lib/curation/fit-score";
 import { gt, isNotNull, isNull, and } from "drizzle-orm";
 
@@ -77,7 +78,8 @@ async function main() {
 
   console.log(`  ${rows.length}건 로드됨`);
 
-  const data: MatchData[] = rows.map((c) => {
+  const data: MatchData[] = rows.map((stored) => {
+    const c = { ...stored, ...publicCampsiteClaims(stored) };
     // distanceFromCities는 클라이언트가 lat/lng로 직접 계산 — JSON에서 제외해 파일 크기 절감
     const distanceFromCities: Record<string, { km: number; mins: number }> = {};
 
@@ -95,7 +97,7 @@ async function main() {
       themes: buildThemes({ ...c, price1Night: c.price1Night }),
       price1Night: c.price1Night,
       fitScore: calcFitScore(c),
-      chabakTrustLevel: c.chabakTrustLevel,
+      chabakTrustLevel: getFeeEvidence(c.id)?.carCampingUnknown ? null : c.chabakTrustLevel,
       ...(photo ? { photo } : {}),
       distanceFromCities,
     } satisfies MatchData;

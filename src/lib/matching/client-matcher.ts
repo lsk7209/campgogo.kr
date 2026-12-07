@@ -1,4 +1,5 @@
-﻿export interface CampsiteMatchData {
+import { publicMatchClaims } from "../curation/public-campsite-claims";
+export interface CampsiteMatchData {
   id: string; slug: string; name: string; sido: string; gungu: string | null;
   lat: number | null; lng: number | null; themes: string[];
   price1Night: number | null; fitScore: number; chabakTrustLevel: string | null;
@@ -19,7 +20,7 @@ async function loadData(): Promise<CampsiteMatchData[]> {
   if (cache) return cache;
   const res = await fetch("/matching-data.json");
   if (!res.ok) throw new Error("매칭 데이터 로드 실패: " + res.status);
-  cache = (await res.json()) as CampsiteMatchData[];
+  cache = ((await res.json()) as CampsiteMatchData[]).map(publicMatchClaims);
   return cache;
 }
 export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {

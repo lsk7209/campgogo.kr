@@ -18,6 +18,7 @@ import {
   buildFAQJsonLd,
   safeJsonLd,
 } from "@/lib/seo/json-ld";
+import { getFeeEvidence, publicCampsiteClaims } from "@/lib/curation/public-campsite-claims";
 import { buildCampsiteMeta } from "@/lib/seo/meta";
 import type { ChabakTrust } from "@/lib/curation/chabak-trust";
 
@@ -84,8 +85,9 @@ export async function generateMetadata({
   }
   if (!campsite) notFound();
 
-  const meta = buildCampsiteMeta(campsite);
-  const page = await getPageRecord(campsite.id);
+  const fee = getFeeEvidence(campsite.id);
+  const meta = buildCampsiteMeta({ ...campsite, ...publicCampsiteClaims(campsite) });
+  const page = fee ? null : await getPageRecord(campsite.id);
 
   if (page?.metaDescription) {
     meta.description = page.metaDescription;
@@ -108,14 +110,15 @@ export default async function CampsitePage({
   params: Promise<{ sido: string; gungu: string; slug: string }>;
 }) {
   const { slug } = await params;
-  const campsite = await getCampsite(decodeURIComponent(slug));
-  if (!campsite) notFound();
-
-  const page = await getPageRecord(campsite.id);
+  const stored = await getCampsite(decodeURIComponent(slug));
+  if (!stored) notFound();
+  const campsite = { ...stored, ...publicCampsiteClaims(stored) };
+  const fee = getFeeEvidence(campsite.id);
+  const page = fee ? null : await getPageRecord(campsite.id);
   const chabakTrust = campsite.chabakTrustLevel as ChabakTrust;
 
   const faqs = normalizeFaq(page?.faqs);
-  const uniquePoints = parseArr<string>(campsite.uniquePoints);
+  const uniquePoints = fee ? [] : parseArr<string>(campsite.uniquePoints);
   const facilities = parseObj(campsite.facilities);
   const facilityLabels = Object.entries(facilities).filter(([, v]) => v).map(([k]) => FAC_LABELS[k] ?? k);
   const nearbySpots = parseArr<{ name: string; type?: string; distance?: number }>(campsite.nearbyTourSpots);
@@ -200,7 +203,7 @@ export default async function CampsitePage({
               </div>
               {campsite.price1Night != null && (
                 <div style={{ flexShrink: 0, padding: "14px 20px", borderRadius: "var(--radius-lg)", background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.2)", backdropFilter: "blur(6px)", textAlign: "center" }}>
-                  <div style={{ fontSize: "12px", color: "var(--color-forest-200)", marginBottom: "4px" }}>1박 기준</div>
+                  <div style={{ fontSize: "12px", color: "var(--color-forest-200)", marginBottom: "4px" }}>{fee ? "공개 요금표 기준" : "1박 기준"}</div>
                   <div style={{ fontSize: "22px", fontWeight: 800, color: "#fff" }}>
                     {campsite.isFree ? "무료" : `${campsite.price1Night.toLocaleString("ko-KR")}원~`}
                   </div>
@@ -211,6 +214,12 @@ export default async function CampsitePage({
         </div>
 
         <div style={{ maxWidth: "1080px", margin: "0 auto", padding: "32px 24px 64px" }}>
+          {fee && <section aria-label="공개 요금 근거" style={{ marginBottom: "32px" }}>
+            <h2 style={{ fontSize: "18px", fontWeight: 700 }}>공개 요금표와 예약 전 확인</h2>
+            <p>게시된 1박 요금은 {fee.min.toLocaleString("ko-KR")}~{fee.max.toLocaleString("ko-KR")}원입니다. 사이트 종류·날짜에 따라 다르므로 예약 전에 확인하세요.</p>
+            {fee.carCampingUnknown && <p>이 시설의 차박 허용 여부는 확인되지 않았습니다. 인근의 다른 캠핑장 안내를 그대로 적용하지 마세요.</p>}
+            <a href={fee.source}>{fee.publisher} 요금표 확인</a>
+          </section>}
           {/* 기본 정보 */}
           <section style={{ marginBottom: "40px" }}>
             <h2 style={{ fontSize: "18px", fontWeight: 700, color: "var(--color-forest-800)", marginBottom: "16px" }}>기본 정보</h2>

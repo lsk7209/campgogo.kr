@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { getFeeEvidence, publicCampsiteClaims } from "@/lib/curation/public-campsite-claims";
 import { ConditionBadges } from "./condition-badges";
 import type { ChabakTrust } from "@/lib/curation/chabak-trust";
 
@@ -32,12 +33,15 @@ function FitScoreBar({ score }: { score: number }) {
   );
 }
 
-export function CampsiteCard({ name, sido, gungu, price1Night, isPublic, isFree, isCheap, isChabak, chabakTrustLevel, fitScore, photos, href }: CampsiteCardProps) {
+export function CampsiteCard(props: CampsiteCardProps) {
+  const { id, name, sido, gungu, isPublic, chabakTrustLevel, fitScore, photos, href } = props;
+  const { price1Night, isFree, isCheap, isChabak } = publicCampsiteClaims(props);
+  const fee = getFeeEvidence(id);
   const thumbGradient = isChabak
     ? "linear-gradient(135deg, #A98A5E, #6E5736)"
     : "linear-gradient(135deg, var(--color-forest-500), var(--color-forest-800))";
   const firstPhoto = photos && photos.length > 0 ? photos[0] : null;
-  const priceLabel = isFree ? "무료" : price1Night != null ? `${price1Night.toLocaleString("ko-KR")}원~` : "가격 미정";
+  const priceLabel = fee ? `공개 요금 ${fee.min.toLocaleString("ko-KR")}원~` : isFree ? "무료" : price1Night != null ? `${price1Night.toLocaleString("ko-KR")}원~` : "가격 미정";
 
   return (
     <Link href={href} style={{ display: "flex", flexDirection: "column", background: "#fff", border: "1px solid var(--color-gray-200)", borderRadius: "var(--radius-lg)", overflow: "hidden", textDecoration: "none", color: "inherit", transition: "transform 120ms ease, box-shadow 120ms ease" }} aria-label={`${name} — ${sido}${gungu ? ` ${gungu}` : ""}`}>
