@@ -1,0 +1,32 @@
+name: Generate npm lockfile diff
+on:
+  push:
+    branches: ["dot/camp-lock-refresh-sandbox"]
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Snapshot committed lock
+        run: cp package-lock.json /tmp/base-lock.json
+      - name: Regenerate npm lock without running package hooks
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Emit generated-only npm lock changes
+        run: |
+          node <<'NODE'
+          const old = require('/tmp/base-lock.json');
+          const current = require('./package-lock.json');
+          for (const key of [...new Set([...Object.keys(old.packages), ...Object.keys(current.packages)])]) {
+            const a = old.packages[key], b = current.packages[key];
+            if (JSON.stringify(a) !== JSON.stringify(b)) console.log('LOCKDIFF ' + JSON.stringify([key, b ?? null]));
+          }
+          console.log('LOCKORDER ' + JSON.stringify(Object.keys(current.packages)));
+          console.log('LOCKTOP ' + JSON.stringify(Object.fromEntries(Object.entries(current).filter(([k]) => k !== 'packages'))));
+          NODE
+      - name: Verify generated lock with clean install
+        run: npm ci --ignore-scripts --no-audit --no-fund
