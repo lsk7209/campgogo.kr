@@ -2,8 +2,9 @@ import { ImageResponse } from "next/og";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const title = url.searchParams.get("title") ?? "캠핑고고";
-  const subtitle = url.searchParams.get("subtitle") ?? "공공·저렴·차박 야영지";
+  // 누구나 호출할 수 있는 주소라 이미지에 넣는 글자 수를 제한한다.
+  const title = (url.searchParams.get("title") ?? "캠핑고고").slice(0, 80);
+  const subtitle = (url.searchParams.get("subtitle") ?? "공공·저렴·차박 야영지").slice(0, 120);
 
   return new ImageResponse(
     (
