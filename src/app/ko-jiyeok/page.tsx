@@ -24,6 +24,7 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+import { shortSido } from "@/lib/curation/sido";
 
 interface SidoMeta {
   slug: string;
@@ -64,7 +65,9 @@ export default async function RegionIndexPage() {
       .from(campsites)
       .groupBy(campsites.sido);
     for (const row of rows) {
-      if (row.sido) countMap[row.sido] = Number(row.count);
+      if (!row.sido) continue;
+      const key = shortSido(row.sido);
+      countMap[key] = (countMap[key] ?? 0) + Number(row.count);
     }
   } catch {
     countMap = {};

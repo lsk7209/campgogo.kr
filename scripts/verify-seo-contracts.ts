@@ -52,7 +52,7 @@ check("metadata helpers leave the root template as the sole document-brand owner
 });
 
 check("editorial campsite titles stay aligned across document and social metadata", () => {
-  const campsitePage = read("src/app/캠핑장/[sido]/[gungu]/[slug]/page.tsx");
+  const campsitePage = read("src/app/ko-campsite-index/[sido]/[gungu]/[slug]/page.tsx");
   assert.match(campsitePage, /meta\.title = page\.title;/);
   assert.match(campsitePage, /meta\.openGraph[\s\S]*?\.title = `\$\{page\.title\} \| 캠핑고고`;/);
   assert.match(campsitePage, /meta\.twitter[\s\S]*?\.title = `\$\{page\.title\} \| 캠핑고고`;/);
@@ -90,16 +90,11 @@ check("reader pages explicitly opt in to monetization after successful rendering
     "src/app/blog/[slug]/page.tsx",
     "src/app/blog/category/[category]/page.tsx",
     "src/app/match/page.tsx",
-    "src/app/지도/page.tsx",
-    "src/app/지역/page.tsx",
-    "src/app/지역/[sido]/page.tsx",
-    "src/app/지역/[sido]/[gungu]/page.tsx",
-    "src/app/테마/page.tsx",
-    "src/app/테마/[theme]/page.tsx",
-    "src/app/시즌/page.tsx",
-    "src/app/시즌/[month]/page.tsx",
-    "src/app/캠핑장/page.tsx",
-    "src/app/캠핑장/[sido]/[gungu]/[slug]/page.tsx",
+    "src/app/ko-jiyeok/[sido]/page.tsx",
+    "src/app/ko-jiyeok/[sido]/[gungu]/page.tsx",
+    "src/app/ko-tema/[theme]/page.tsx",
+    "src/app/ko-sijeun/[month]/page.tsx",
+    "src/app/ko-campsite-index/[sido]/[gungu]/[slug]/page.tsx",
     "src/app/ko-campsite-index/page.tsx",
     "src/app/ko-jido/page.tsx",
     "src/app/ko-jiyeok/page.tsx",
@@ -231,11 +226,11 @@ check("HTTP verification has bounded requests and child-process cleanup", () => 
 check("dynamic metadata rejects nonexistent entities before streaming", () => {
   const files = [
     "src/app/blog/[slug]/page.tsx",
-    "src/app/캠핑장/[sido]/[gungu]/[slug]/page.tsx",
-    "src/app/지역/[sido]/page.tsx",
-    "src/app/지역/[sido]/[gungu]/page.tsx",
-    "src/app/테마/[theme]/page.tsx",
-    "src/app/시즌/[month]/page.tsx",
+    "src/app/ko-campsite-index/[sido]/[gungu]/[slug]/page.tsx",
+    "src/app/ko-jiyeok/[sido]/page.tsx",
+    "src/app/ko-jiyeok/[sido]/[gungu]/page.tsx",
+    "src/app/ko-tema/[theme]/page.tsx",
+    "src/app/ko-sijeun/[month]/page.tsx",
   ];
 
   for (const file of files) {
