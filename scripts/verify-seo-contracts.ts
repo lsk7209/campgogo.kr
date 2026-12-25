@@ -65,7 +65,7 @@ check("home and blog document titles do not double-apply the root template", () 
   const blogCategory = read("src/app/blog/category/[category]/page.tsx");
 
   assert.match(home, /title:\s*\{[\s\S]*?absolute:\s*"캠핑고고 — 예약 앱이 못 보여주는 야영지"[\s\S]*?\}/);
-  assert.match(blog, /title:\s*"가이드 & 블로그"/);
+  assert.match(blog, /title:\s*page > 1 \? `가이드 & 블로그 \$\{page\}페이지` : "가이드 & 블로그"/);
   assert.doesNotMatch(blogPost, /title:\s*"블로그 \| 캠핑고고"/);
   assert.match(blogCategory, /const title = `\$\{decoded\} 블로그`;/);
   assert.match(blogCategory, /const socialTitle = `\$\{title\} \| 캠핑고고`;/);

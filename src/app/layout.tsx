@@ -43,7 +43,6 @@ export const metadata: Metadata = {
   openGraph: {
     title: "캠핑고고 — 예약 앱이 못 보여주는 야영지",
     description: "예약 앱이 놓치기 쉬운 공공·저렴·차박 야영지 8,000곳+. 합법성 확인과 지역·테마·시즌별 탐색.",
-    url: "https://campgogo.kr",
     siteName: "캠핑고고",
     locale: "ko_KR",
     type: "website",
