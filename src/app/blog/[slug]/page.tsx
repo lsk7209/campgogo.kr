@@ -112,12 +112,13 @@ function renderMarkdownTables(md: string): string {
 }
 
 function markdownToHtml(md: string): string {
-  let html = renderMarkdownTables(md);
+  // 본문 첫 줄의 "# 제목"은 페이지 H1과 겹치므로 뺀다.
+  let html = renderMarkdownTables(md.replace(/^\s*# .+\n+/, ""));
 
   // Headings with id
   html = html.replace(/^### (.+)$/gm, (_, t) => `<h3 id="${slugify(t)}">${t}</h3>`);
   html = html.replace(/^## (.+)$/gm, (_, t) => `<h2 id="${slugify(t)}">${t}</h2>`);
-  html = html.replace(/^# (.+)$/gm, (_, t) => `<h1 id="${slugify(t)}">${t}</h1>`);
+  html = html.replace(/^# (.+)$/gm, (_, t) => `<h2 id="${slugify(t)}">${t}</h2>`);
 
   // Inline
   html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");

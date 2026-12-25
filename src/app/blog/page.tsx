@@ -10,15 +10,21 @@ import { SiteFooter } from "@/components/site-footer";
 export const revalidate = 300;
 const PAGE_SIZE = 18; // 카드형 3×N = 18이 자연스럽다
 
-export const metadata: Metadata = {
-  title: "가이드 & 블로그",
-  description:
-    "공공·저렴·차박 야영지를 찾는 실전 가이드, 시즌 추천, 합법성 정보를 출처와 함께 정리합니다.",
-  alternates: {
-    canonical: `${process.env.SITE_URL ?? "https://campgogo.kr"}/blog`,
-    types: { "application/rss+xml": "/feed.xml" },
-  },
-};
+// 2페이지부터는 제목과 canonical을 따로 둬 중복 제목이 되지 않게 한다.
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ page?: string }> }): Promise<Metadata> {
+  const { page: pageParam } = await searchParams;
+  const page = Math.max(1, parseInt(pageParam ?? "1", 10) || 1);
+  const base = `${process.env.SITE_URL ?? "https://campgogo.kr"}/blog`;
+  return {
+    title: page > 1 ? `가이드 & 블로그 ${page}페이지` : "가이드 & 블로그",
+    description:
+      "공공·저렴·차박 야영지를 찾는 실전 가이드, 시즌 추천, 합법성 정보를 출처와 함께 정리합니다.",
+    alternates: {
+      canonical: page > 1 ? `${base}?page=${page}` : base,
+      types: { "application/rss+xml": "/feed.xml" },
+    },
+  };
+}
 
 const CATEGORY_COLORS: Record<string, { bg: string; color: string; border: string }> = {
   "차박 가이드":      { bg: "var(--color-forest-100)", color: "var(--color-forest-700)", border: "var(--color-forest-200)" },

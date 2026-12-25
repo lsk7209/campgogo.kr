@@ -46,12 +46,14 @@ export function ContactForm() {
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-2">
       <div>
         <label
+          htmlFor="contact-type"
           className="block text-[13.5px] font-semibold mb-1.5"
           style={{ color: "var(--color-gray-700)" }}
         >
           제보 유형
         </label>
         <select
+          id="contact-type"
           value={type}
           onChange={(e) => setType(e.target.value)}
           className="w-full text-[15px] px-4 py-2.5 rounded-lg border"
@@ -72,12 +74,14 @@ export function ContactForm() {
 
       <div>
         <label
+          htmlFor="contact-content"
           className="block text-[13.5px] font-semibold mb-1.5"
           style={{ color: "var(--color-gray-700)" }}
         >
           내용 <span style={{ color: "var(--color-sunset-600)" }}>*</span>
         </label>
         <textarea
+          id="contact-content"
           value={content}
           onChange={(e) => setContent(e.target.value)}
           required
@@ -95,12 +99,14 @@ export function ContactForm() {
 
       <div>
         <label
+          htmlFor="contact-email"
           className="block text-[13.5px] font-semibold mb-1.5"
           style={{ color: "var(--color-gray-700)" }}
         >
           이메일 (선택 — 처리 결과 수신 시)
         </label>
         <input
+          id="contact-email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}

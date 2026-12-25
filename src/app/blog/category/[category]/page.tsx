@@ -260,6 +260,7 @@ export default async function BlogCategoryPage({
                   <Link
                     key={post.id}
                     href={`/blog/${post.slug}`}
+                    className="blog-card"
                     style={{
                       display: "flex",
                       flexDirection: "column",
@@ -269,19 +270,7 @@ export default async function BlogCategoryPage({
                       background: "#fff",
                       textDecoration: "none",
                       color: "inherit",
-                      transition: "box-shadow 0.15s, border-color 0.15s",
-                    }}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.borderColor =
-                        "var(--color-forest-300)";
-                      (e.currentTarget as HTMLElement).style.boxShadow =
-                        "0 2px 14px rgba(0,0,0,0.07)";
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLElement).style.borderColor =
-                        "var(--color-gray-200)";
-                      (e.currentTarget as HTMLElement).style.boxShadow = "none";
-                    }}
+                                          }}
                   >
                     {/* Category badge */}
                     <div style={{ marginBottom: "12px" }}>

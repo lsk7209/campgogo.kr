@@ -8,6 +8,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "야영지 지도",
   description: "전국 공공·차박 야영지를 지도로 찾아보세요.",
+  alternates: { canonical: "https://campgogo.kr/지도" },
 };
 
 export default function MapPage() {
